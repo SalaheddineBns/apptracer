@@ -31,6 +31,13 @@ jobs:
         run: ./mvnw -B -q spotless:check
       - name: Run the tests (PostgreSQL through Testcontainers)
         run: ./mvnw -B test
+      - name: Check the OpenAPI contract
+        run: |
+          ./mvnw -B test -Dtest=OpenApiExportTest
+          if ! git -C .. diff --exit-code -- docs/api/openapi.json; then
+            echo "::error::The OpenAPI contract is out of date. Run ./mvnw test -Dtest=OpenApiExportTest from backend/ and commit docs/api/openapi.json."
+            exit 1
+          fi
 
   frontend:
     name: Frontend
